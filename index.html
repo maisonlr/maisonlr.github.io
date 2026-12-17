@@ -26,10 +26,10 @@ footer{background:#111;color:#ddd;text-align:center;padding:26px 16px;font-size:
 #fp .x{position:fixed;top:10px;right:14px;z-index:3;font-size:30px;background:#fff;border:0;border-radius:50%;width:44px;height:44px;cursor:pointer;box-shadow:0 1px 6px #0002}
 #fp .wrap{max-width:1050px;margin:auto;display:grid;gap:24px;padding:20px 16px 40px}@media(min-width:850px){#fp .wrap{grid-template-columns:1fr 340px;padding-top:40px}}
 #st{position:relative;aspect-ratio:3/4;max-height:82vh;width:100%;margin:auto;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#efece6 70%);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;perspective:1400px}
-#stage{position:absolute;left:12%;right:12%;top:3%;bottom:9%;transform-style:preserve-3d;will-change:transform}
-#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;mix-blend-mode:multiply}
-#stage img.b{transform:rotateY(180deg)}
-#plat{position:absolute;left:18%;right:18%;bottom:3%;height:9%;border-radius:50%;background:radial-gradient(ellipse at center,#0000002e 0%,#0000 70%);border:1px solid #0000000f}
+#stage{position:absolute;left:8%;right:8%;top:2%;bottom:7%;will-change:transform}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#stage .b{opacity:0}
+#plat{position:absolute;left:22%;right:22%;bottom:4%;height:7%;border-radius:50%;background:radial-gradient(ellipse at center,#0000002e 0%,#0000 70%);border:1px solid #0000000f}
 #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#111c;color:#fff;font-size:13px;padding:7px 14px;border-radius:20px;pointer-events:none;white-space:nowrap}
 #fp h3{font-size:24px;font-weight:500}#fp .ref{color:#888;font-size:12px;margin:4px 0 14px}#fp .pr{font-size:26px;font-weight:700;margin-bottom:18px}
 #fp .lab{font-size:13px;margin:14px 0 6px;color:#444}#fp .ch{display:flex;gap:6px;flex-wrap:wrap}
@@ -52,15 +52,37 @@ const P=[{"c":"LR-01","n":"Pantalon droit","p":30,"t":["S","M","L","XL"],"k":[["
 const D='https://dcdn.microstore.app/1869/MS_';let cur=null,ang=0;
 const stage=document.getElementById('stage'),st=document.getElementById('st'),hint=document.getElementById('hint');
 function U(h){return D+h+'?x-oss-process=image/resize,w_1000/format,webp'}
-function setColor(k){const v=cur.k[k][1];stage.innerHTML='<img class="f" src="'+U(v[0])+'" alt="">'+(v[1]?'<img class="b" src="'+U(v[1])+'" alt="">':'');ang=0;draw();
-st.dataset.turn=v.length>1?'1':'';hint.style.display=v.length>1?'':'none';hint.style.opacity=1;
-document.querySelectorAll('#fc button').forEach(b=>b.classList.toggle('a',+b.dataset.k===k));document.getElementById('fcl').textContent='Couleur : '+cur.k[k][0];selC=k;selS='';showQ(k);msg();document.getElementById('fok').style.display='none'}
+const CUT={};
+async function cutout(url){if(CUT[url])return CUT[url];
+ CUT[url]=(async()=>{const b=await fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()});const bm=await createImageBitmap(b);
+ const W=Math.min(700,bm.width),H=Math.round(bm.height*W/bm.width);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(bm,0,0,W,H);
+ const im=g.getImageData(0,0,W,H),d=im.data,N=W*H,seen=new Uint8Array(N),q=new Int32Array(N);let qh=0,qt=0;
+ const px=i=>[d[i*4],d[i*4+1],d[i*4+2]];let br=0,bg=0,bb=0,n=0;
+ for(let x=0;x<W;x++)for(const y of[0,H-1]){const p=px(y*W+x);br+=p[0];bg+=p[1];bb+=p[2];n++}
+ for(let y=0;y<H;y++)for(const x of[0,W-1]){const p=px(y*W+x);br+=p[0];bg+=p[1];bb+=p[2];n++}
+ br/=n;bg/=n;bb/=n;const ok=(i,j)=>{const a=i*4,b2=j*4;const dl=Math.abs(d[a]-d[b2])+Math.abs(d[a+1]-d[b2+1])+Math.abs(d[a+2]-d[b2+2]);
+  const db=Math.abs(d[a]-br)+Math.abs(d[a+1]-bg)+Math.abs(d[a+2]-bb);const lum=(d[a]+d[a+1]+d[a+2])/3;return dl<14&&(db<90||lum>150)};
+ const push=(i,from)=>{if(!seen[i]&&(from<0||ok(i,from))){seen[i]=1;q[qt++]=i}};
+ for(let x=0;x<W;x++){push(x,-1);push((H-1)*W+x,-1)}for(let y=0;y<H;y++){push(y*W,-1);push(y*W+W-1,-1)}
+ while(qh<qt){const i=q[qh++],x=i%W,y=(i/W)|0;if(x>0)push(i-1,i);if(x<W-1)push(i+1,i);if(y>0)push(i-W,i);if(y<H-1)push(i+W,i)}
+ let bgc=0;for(let i=0;i<N;i++)if(seen[i])bgc++;if(bgc<N*0.25||bgc>N*0.93)throw 0;
+ for(let i=0;i<N;i++){if(seen[i]){d[i*4+3]=0;continue}const x=i%W,y=(i/W)|0;let e=0;if(x>0&&seen[i-1])e++;if(x<W-1&&seen[i+1])e++;if(y>0&&seen[i-W])e++;if(y<H-1&&seen[i+W])e++;if(e)d[i*4+3]=255-e*45}
+ g.putImageData(im,0,0);return c})().catch(()=>null);return CUT[url]}
+async function setColor(k){const v=cur.k[k][1];const tok=Symbol();setColor.t=tok;
+ stage.innerHTML='<img class="f" src="'+U(v[0])+'" alt="">'+(v[1]?'<img class="b" src="'+U(v[1])+'" alt="">':'');ang=0;draw();
+ st.dataset.turn=v.length>1?'1':'';hint.style.display=v.length>1?'':'none';hint.style.opacity=1;
+ document.querySelectorAll('#fc button').forEach(b=>b.classList.toggle('a',+b.dataset.k===k));document.getElementById('fcl').textContent='Couleur : '+cur.k[k][0];selC=k;selS='';showQ(k);msg();document.getElementById('fok').style.display='none';
+ const cs=await Promise.all(v.slice(0,2).map(h=>cutout(U(h))));if(setColor.t!==tok||cs.some(c=>!c))return;
+ cs.forEach((c,i)=>{c.className=i?'b':'f'});stage.replaceChildren(...cs);draw()}
 function showQ(k){const q=cur.k[k][2];document.getElementById('ft').innerHTML=cur.t.map((t,i)=>'<span class="q'+(q[i]?'':' z')+'" data-s="'+t+'" onclick="pickS(this)">'+t+'<small>'+(q[i]?q[i]+' pièce'+(q[i]>1?'s':''):'épuisé')+'</small></span>').join('');document.getElementById('fq').textContent=q.reduce((a,b)=>a+b,0)+' pièces dans cette couleur'}
 let selC=0,selS='';
 function pickS(e){if(e.classList.contains('z'))return;document.querySelectorAll('#ft span').forEach(x=>x.classList.toggle('a',x===e));selS=e.dataset.s;msg()}
 function msg(){const m='Bonjour MAISON LR, je veux le '+cur.c+' ('+cur.n+') en '+cur.k[selC][0]+(selS?', taille '+selS:'')+'.';document.getElementById('fm').textContent=m;return m}
 function cmd(ev){const m=msg();try{navigator.clipboard.writeText(m)}catch(e){}document.getElementById('fok').style.display='block'}
-function draw(){stage.style.transform='rotateY('+ang+'deg)'}
+function draw(){const r=ang*Math.PI/180,c=Math.cos(r),f=stage.querySelector('.f'),b=stage.querySelector('.b');
+ const sx=Math.max(.06,Math.abs(c));stage.style.transform='scaleX('+sx+')';
+ if(f)f.style.opacity=(!b||c>=0)?1:0;if(b)b.style.opacity=c<0?1:0;
+ stage.style.filter='brightness('+(0.82+0.18*sx)+')'}
 document.querySelectorAll('figure.c').forEach(f=>f.addEventListener('click',()=>{cur=P[+f.dataset.i];
 document.getElementById('fn').textContent=cur.n;document.getElementById('fr').textContent='Réf. '+cur.c;
 document.getElementById('fpp').textContent=cur.p?cur.p+' €':'Prix en boutique';
