@@ -27,7 +27,7 @@ footer{background:#111;color:#ddd;text-align:center;padding:26px 16px;font-size:
 #fp .wrap{max-width:1050px;margin:auto;display:grid;gap:24px;padding:20px 16px 40px}@media(min-width:850px){#fp .wrap{grid-template-columns:1fr 340px;padding-top:40px}}
 #stlogo{position:absolute;top:12px;right:12px;width:64px;height:64px;border-radius:50%;mix-blend-mode:multiply;pointer-events:none;z-index:3}@media(max-width:700px){#stlogo{width:48px;height:48px}}#st{position:relative;aspect-ratio:3/4;max-height:82vh;width:100%;margin:auto;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#efece6 70%);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;perspective:1400px}
 #stage{position:absolute;inset:0}
-#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;pointer-events:none;transition:none}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:none}
 #stage .b{opacity:0}
 #plat{position:absolute;left:22%;right:22%;bottom:4%;height:7%;border-radius:50%;background:radial-gradient(ellipse at center,#0000002e 0%,#0000 70%);border:1px solid #0000000f}
 #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#111c;color:#fff;font-size:13px;padding:7px 14px;border-radius:20px;pointer-events:none;white-space:nowrap}
@@ -70,6 +70,7 @@ async function cutout(url){if(CUT[url])return CUT[url];
  g.putImageData(im,0,0);return c})().catch(()=>null);return CUT[url]}
 function setColor(k){const v=cur.k[k][1];const tok=Symbol();setColor.t=tok;
  stage.innerHTML='<img class="f" src="'+U(v[0])+'" alt="">'+(v[1]?'<img class="b" src="'+U(v[1])+'" alt="">':'');ang=0;draw();
+ {const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=4;const x=c.getContext('2d');x.drawImage(im,0,0,im.width*0.05,im.height*0.05,0,0,4,4);const d=x.getImageData(0,0,1,1).data;if(setColor.t===tok)st.style.background='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(e){}};im.src=U(v[0])}
  st.dataset.turn=v.length>1?'1':'';hint.style.display=v.length>1?'':'none';hint.style.opacity=1;
  document.querySelectorAll('#fc button').forEach(b=>b.classList.toggle('a',+b.dataset.k===k));document.getElementById('fcl').textContent='Couleur : '+cur.k[k][0];selC=k;selS='';showQ(k);msg();document.getElementById('fok').style.display='none';
  }
