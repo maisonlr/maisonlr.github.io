@@ -27,7 +27,7 @@ footer{background:#111;color:#ddd;text-align:center;padding:26px 16px;font-size:
 #fp .wrap{max-width:1050px;margin:auto;display:grid;gap:24px;padding:20px 16px 40px}@media(min-width:850px){#fp .wrap{grid-template-columns:1fr 340px;padding-top:40px}}
 #st{position:relative;aspect-ratio:3/4;max-height:82vh;width:100%;margin:auto;background:radial-gradient(ellipse at 50% 35%,#fff 0%,#efece6 70%);overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;perspective:1400px}
 #stage{position:absolute;left:8%;right:8%;top:2%;bottom:7%;will-change:transform}
-#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#stage canvas,#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:none}
 #stage .b{opacity:0}
 #plat{position:absolute;left:22%;right:22%;bottom:4%;height:7%;border-radius:50%;background:radial-gradient(ellipse at center,#0000002e 0%,#0000 70%);border:1px solid #0000000f}
 #hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#111c;color:#fff;font-size:13px;padding:7px 14px;border-radius:20px;pointer-events:none;white-space:nowrap}
@@ -80,9 +80,9 @@ function pickS(e){if(e.classList.contains('z'))return;document.querySelectorAll(
 function msg(){const m='Bonjour MAISON LR, je veux le '+cur.c+' ('+cur.n+') en '+cur.k[selC][0]+(selS?', taille '+selS:'')+'.';document.getElementById('fm').textContent=m;return m}
 function cmd(ev){const m=msg();try{navigator.clipboard.writeText(m)}catch(e){}document.getElementById('fok').style.display='block'}
 function draw(){const r=ang*Math.PI/180,c=Math.cos(r),f=stage.querySelector('.f'),b=stage.querySelector('.b');
- const sx=Math.max(.06,Math.abs(c));stage.style.transform='scaleX('+sx+')';
- if(f)f.style.opacity=(!b||c>=0)?1:0;if(b)b.style.opacity=c<0?1:0;
- stage.style.filter='brightness('+(0.82+0.18*sx)+')'}
+ const sx=0.72+0.28*Math.abs(c),w=Math.min(1,Math.max(0,(c+0.35)/0.7));
+ stage.style.transform='scaleX('+sx.toFixed(3)+')';
+ if(f)f.style.opacity=b?w:1;if(b)b.style.opacity=1-w}
 document.querySelectorAll('figure.c').forEach(f=>f.addEventListener('click',()=>{cur=P[+f.dataset.i];
 document.getElementById('fn').textContent=cur.n;document.getElementById('fr').textContent='Réf. '+cur.c;
 document.getElementById('fpp').textContent=cur.p?cur.p+' €':'Prix en boutique';
@@ -92,6 +92,8 @@ function fpClose(){document.getElementById('fp').classList.remove('on');document
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fpClose()});
 let sx=null,sa=0,raf=0,vel=0,lx=0,lt=0;
 st.addEventListener('pointerdown',e=>{if(!st.dataset.turn)return;cancelAnimationFrame(raf);sx=lx=e.clientX;lt=performance.now();sa=ang;st.setPointerCapture(e.pointerId);st.style.cursor='grabbing';hint.style.opacity=0});
-st.addEventListener('pointermove',e=>{if(sx===null)return;const now=performance.now();vel=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;ang=sa+(e.clientX-sx)*360/(st.clientWidth*1.2);draw()});
-['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,()=>{if(sx===null)return;sx=null;st.style.cursor='';let v=vel*16*360/(st.clientWidth*1.2);(function spin(){v*=.94;ang+=v;draw();if(Math.abs(v)>.15)raf=requestAnimationFrame(spin)})()}));
+st.addEventListener('pointermove',e=>{if(sx===null)return;const now=performance.now();vel=(e.clientX-lx)/Math.max(1,now-lt);lx=e.clientX;lt=now;ang=sa+(e.clientX-sx)*180/(st.clientWidth*0.6);draw()});
+['pointerup','pointercancel'].forEach(t=>st.addEventListener(t,()=>{if(sx===null)return;sx=null;st.style.cursor='';
+ const fling=Math.max(-180,Math.min(180,vel*120));const target=Math.round((ang+fling)/180)*180,from=ang,t0=performance.now(),D=450;
+ (function anim(now){const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);ang=from+(target-from)*e;draw();if(k<1)raf=requestAnimationFrame(anim)})(t0)}));
 </script></body></html>
