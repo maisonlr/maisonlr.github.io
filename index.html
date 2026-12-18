@@ -88,7 +88,7 @@ function pickS(e){if(e.classList.contains('z'))return;document.querySelectorAll(
 function msg(){const m='Bonjour MAISON LR, je veux le '+cur.c+' ('+cur.n+') en '+cur.k[selC][0]+(selS?', taille '+selS:'')+'.';document.getElementById('fm').textContent=m;return m}
 function cmd(ev){const m=msg();try{navigator.clipboard.writeText(m)}catch(e){}document.getElementById('fok').style.display='block'}
 function draw(){const a=((ang%360)+360)%360,h=a>180?360-a:a,ims=stage.querySelectorAll('img');ims.forEach(i=>i.style.transform='');if(NF<2){ims.forEach(i=>{i.style.opacity=1});return}
- const p=h/180*(NF-1),i0=Math.floor(p),i1=Math.min(NF-1,i0+1);let t=p-i0;t=t*t*(3-2*t);
+ const p=h/180*(NF-1),i0=Math.floor(p),i1=Math.min(NF-1,i0+1);let t=Math.min(1,Math.max(0,(p-i0-0.4)/0.2));
  ims.forEach((im,n)=>{if(n===i0){im.style.opacity=1;im.style.zIndex=1}else if(n===i1&&i1!==i0){im.style.opacity=t;im.style.zIndex=2}else{im.style.opacity=0;im.style.zIndex=0}})}
 document.querySelectorAll('figure.c').forEach(f=>f.addEventListener('click',()=>{cur=P[+f.dataset.i];
 document.getElementById('fn').textContent=cur.n;document.getElementById('fr').textContent='Réf. '+cur.c;
