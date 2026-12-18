@@ -70,12 +70,12 @@ async function cutout(url){if(CUT[url])return CUT[url];
  for(let i=0;i<N;i++){if(seen[i]){d[i*4+3]=0;continue}const x=i%W,y=(i/W)|0;let e=0;if(x>0&&seen[i-1])e++;if(x<W-1&&seen[i+1])e++;if(y>0&&seen[i-W])e++;if(y<H-1&&seen[i+W])e++;if(e)d[i*4+3]=255-e*45}
  g.putImageData(im,0,0);return c})().catch(()=>null);return CUT[url]}
 function setColor(k){const c=cur.k[k],fr=c[3]?c[3].map(JU):c[1].map(U);const tok=Symbol();setColor.t=tok;NF=fr.length;
- stage.innerHTML=fr.map((u,n)=>'<img data-n="'+n+'" src="'+u+'" alt=""'+(n?' loading="eager"':'')+'>').join('');ang=0;draw();
+ stage.innerHTML=fr.map((u,n)=>'<img data-n="'+n+'" src="'+u+'" alt="" loading="eager" decoding="async" style="opacity:'+(n?0:1)+'">').join('');ang=0;draw();
  st.classList.toggle('ji',!!c[3]);st.style.background=c[3]?'radial-gradient(ellipse 75% 85% at 50% 38%,#e6e6ec 0%,#cecfd3 100%)':'';
  if(!c[3]){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const cv=document.createElement('canvas');cv.width=cv.height=4;const x=cv.getContext('2d');x.drawImage(im,0,0,im.width*0.05,im.height*0.05,0,0,4,4);const d=x.getImageData(0,0,1,1).data;if(setColor.t===tok)st.style.background='rgb('+d[0]+','+d[1]+','+d[2]+')'}catch(e){}};im.src=fr[0]}
- st.dataset.turn='1';hint.style.display='';hint.style.opacity=1;
+ st.dataset.turn=NF>1?'1':'';hint.style.display=NF>1?'':'none';hint.style.opacity=1;
  document.querySelectorAll('#fc button').forEach(b=>b.classList.toggle('a',+b.dataset.k===k));document.getElementById('fcl').textContent='Couleur : '+c[0];selC=k;selS='';showQ(k);fvBuild();msg();document.getElementById('fok').style.display='none';
- cancelAnimationFrame(raf);const t0=performance.now();(function sp(n){const k=Math.min(1,(n-t0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ang=360*e;draw();if(k<1&&setColor.t===tok)raf=requestAnimationFrame(sp)})(t0);
+ cancelAnimationFrame(raf);if(NF>1)Promise.all([...stage.querySelectorAll('img')].map(i=>i.decode().catch(()=>0))).then(()=>{if(setColor.t!==tok)return;const t0=performance.now();(function sp(n){const k=Math.min(1,(n-t0)/2600),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ang=360*e;draw();if(k<1&&setColor.t===tok)raf=requestAnimationFrame(sp)})(t0)});
  }
 function show360(){st.classList.remove('vis');document.querySelectorAll('#fv button').forEach((x,i)=>x.classList.toggle('a',i===0))}
 function fvBuild(){const fv=document.getElementById('fv'),c=cur.k[selC],fr=c[3]?c[3].map(JU):c[1].map(U);document.getElementById('b360').textContent=fr.length>1?'⟲ Revenir au 360°':'⟲ Revenir';const vs=c[4]||cur.v||[],vl=c[4]?c[4].map(()=>'Côté réversible'):(cur.vl||[]);st.classList.remove('vis');
@@ -87,10 +87,9 @@ let selC=0,selS='';
 function pickS(e){if(e.classList.contains('z'))return;document.querySelectorAll('#ft span').forEach(x=>x.classList.toggle('a',x===e));selS=e.dataset.s;msg()}
 function msg(){const m='Bonjour MAISON LR, je veux le '+cur.c+' ('+cur.n+') en '+cur.k[selC][0]+(selS?', taille '+selS:'')+'.';document.getElementById('fm').textContent=m;return m}
 function cmd(ev){const m=msg();try{navigator.clipboard.writeText(m)}catch(e){}document.getElementById('fok').style.display='block'}
-function draw(){const a=((ang%360)+360)%360,mir=a>180,h=mir?360-a:a,ims=stage.querySelectorAll('img');
- if(NF<2){const r=(Math.sin(a*Math.PI/180)*32).toFixed(1);ims.forEach(i=>{i.style.opacity=1;i.style.transform='perspective(1400px) rotateY('+r+'deg)'});return}
+function draw(){const a=((ang%360)+360)%360,h=a>180?360-a:a,ims=stage.querySelectorAll('img');ims.forEach(i=>i.style.transform='');if(NF<2){ims.forEach(i=>{i.style.opacity=1});return}
  const p=h/180*(NF-1),i0=Math.floor(p),i1=Math.min(NF-1,i0+1);let t=p-i0;t=t*t*(3-2*t);
- ims.forEach((im,n)=>{im.style.opacity=n===i0?1-t:(n===i1&&i1!==i0?t:0);im.style.transform=(mir&&n>0&&n<NF-1)?'scaleX(-1)':''})}
+ ims.forEach((im,n)=>{if(n===i0){im.style.opacity=1;im.style.zIndex=1}else if(n===i1&&i1!==i0){im.style.opacity=t;im.style.zIndex=2}else{im.style.opacity=0;im.style.zIndex=0}})}
 document.querySelectorAll('figure.c').forEach(f=>f.addEventListener('click',()=>{cur=P[+f.dataset.i];
 document.getElementById('fn').textContent=cur.n;document.getElementById('fr').textContent='Réf. '+cur.c;
 document.getElementById('fpp').textContent=cur.p?cur.p+' €':'Prix en boutique';
