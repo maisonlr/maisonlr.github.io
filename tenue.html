@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Essaie ta tenue – MAISON LR</title>
+<meta name="description" content="Compose ta tenue MAISON LR et vois-la sur un mannequin à ta forme.">
+<meta property="og:title" content="Essaie ta tenue – MAISON LR"><meta property="og:image" content="https://maisonlr.github.io/logo-partage.jpg">
+<link rel="icon" href="logo-lr.jpg">
+<style>
+:root{--k:#141414;--b:#f6f4ef;--o:#846a41}*{box-sizing:border-box;min-width:0;margin:0}[hidden]{display:none!important}
+body{font:16px/1.4 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--b);color:var(--k);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;background:none;touch-action:manipulation}:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+header{background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}header img{width:150px;display:block}header a{color:#fff;font-size:14px}header a:last-child{min-height:44px;display:flex;align-items:center}
+main{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding-bottom:120px}
+#sc{position:sticky;top:0;height:calc(100dvh - 96px);max-height:900px;background:linear-gradient(#ddd3c4 0 84%,#a98460 84% 84.5%,#96714e 84.5%)}#cv{width:100%;height:100%;display:block}
+.ar{position:absolute;width:48px;height:48px;border-radius:24px;background:#141414;color:#fff;font-size:20px;line-height:1}.l{left:10px}.r{right:10px}.y1{top:33%}.y2{top:64%}
+#pan{padding:22px 20px;display:grid;gap:20px;align-content:start}h1{font-size:28px;line-height:1.1;font-weight:600}h2{font-size:18px;line-height:1.25;font-weight:600}
+.ro{display:grid;grid-template-columns:92px 1fr 74px;gap:10px;align-items:center;min-height:44px}.ro b{text-align:right;white-space:nowrap}input[type=range]{width:100%;height:32px;accent-color:#141414}
+.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{border:1px solid #aaa49a;background:#fff;padding:0 13px;font-size:15px}.ch button[aria-pressed=true]{background:#141414;color:#fff;border-color:#141414}.ch button:disabled{opacity:.4;text-decoration:line-through;cursor:default}
+.it{border-top:1px solid #d5cfc3;padding-top:16px;display:grid;gap:8px}.it>div:first-child{display:flex;justify-content:space-between;gap:12px}.it .px{font-weight:600;font-size:18px;white-space:nowrap}.it p,.no{font-size:14px;color:#55514a}.nv{display:flex;gap:6px}.nv button{border:1px solid #141414;padding:0 14px;font-size:14px;background:#fff}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}#bar div{max-width:1128px;margin:0 auto;display:flex;align-items:center;gap:14px}#bar p{flex:1;font-size:14px;line-height:1.3}#t{display:block;font-size:26px;font-weight:600;line-height:1.1}#go{min-height:48px;display:grid;place-items:center;background:#fff;color:#111;font-weight:700;padding:0 18px;text-decoration:none;text-align:center}#go[aria-disabled=true]{background:#4b4b4b;color:#ddd}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#sc{height:58dvh;min-height:340px;z-index:2}#pan{padding:18px 16px}}
+</style></head><body>
+<header><a href="./" aria-label="MAISON LR, accueil"><img src="logo-blanc.svg" alt="MAISON LR"></a><a href="./">Voir la collection</a></header>
+<main><div id="sc"><canvas id="cv" role="img" aria-label="Mannequin à ta forme avec la tenue choisie"></canvas>
+<button class="ar l y1" data-g="1" data-s="-1" aria-label="Haut précédent">←</button><button class="ar r y1" data-g="1" data-s="1" aria-label="Haut suivant">→</button><button class="ar l y2" data-g="2" data-s="-1" aria-label="Pantalon précédent">←</button><button class="ar r y2" data-g="2" data-s="1" aria-label="Pantalon suivant">→</button></div>
+<div id="pan"><h1>Essaie ta tenue</h1>
+<section aria-label="Ta morphologie"><label class="ro"><span>Ta taille</span><input type="range" id="ta" min="155" max="205" value="178"><b id="tao"></b></label><label class="ro"><span>Ton poids</span><input type="range" id="po" min="45" max="140" value="75"><b id="poo"></b></label>
+<div class="ro" style="grid-template-columns:92px 1fr"><span>Ta carrure</span><div class="ch" id="ca"><button data-v="-1">Fine</button><button data-v="0">Normale</button><button data-v="1">Large</button></div></div>
+<p class="no" id="co" aria-live="polite"></p></section>
+<div class="ch" id="pr"></div><div id="its"></div>
+<p class="no">Aperçu indicatif : le tombé réel se vérifie en cabine. Ta taille et ton poids restent sur ton téléphone.</p></div></main>
+<div id="bar"><div><p><span id="t"></span><span id="e" aria-live="polite"></span></p><a id="go" target="_blank" rel="noopener">Demander l’essayage</a></div></div>
+<script>{
+// largeur de l'image et axe du corps, en px, pour une hauteur de 620
+const GEO={"lr-01-noir-1":[270,147],"lr-01-beige-1":[268,148],"lr-02-blanc-1":[258,126],"lr-02-noir-1":[267,129],"lr-03-noir-1":[513,250],"lr-04-noir-1":[515,254],"lr-04-blanc-casse-1":[564,282],"lr-05-blanc-casse-1":[558,262],"lr-05-noir-1":[559,258],"lr-06-noir-1":[534,266],"lr-06-blanc-casse-1":[531,264],"lr-07-blanc-casse-1":[545,264],"lr-07-noir-1":[569,285],"lr-08-ecru-1":[506,254],"lr-08-gris-fonce-1":[506,254],"lr-08-rose-1":[506,254],"lr-08-noir-1":[506,254],"lr-09-noir-1":[529,264],"lr-09-ecru-1":[589,294],"lr-10-ecru-1":[538,282],"lr-11-ecru-1":[514,252],"lr-11-noir-1":[578,298],"lr-12-noir-1":[531,275],"lr-12-ecru-1":[474,256],"lr-13-noir-1":[457,224],"lr-13-ecru-1":[554,269],"lr-14-noir-1":[570,288],"lr-14-ecru-1":[491,266],"lr-15-bordeaux-1":[482,244],"lr-15-ecru-1":[552,278],"lr-16-noir-1":[542,276],"lr-16-ecru-1":[529,264],"lr-16-bleu-canard-1":[556,278],"lr-17-noir-1":[470,228],"lr-18-noir-1":[509,256],"lr-18-ecru-1":[471,252],"lr-19-noir-1":[430,196],"lr-19-gris-fonce-1":[466,248],"lr-19-rose-1":[548,274],"lr-19-gris-chine-1":[464,230],"lr-19-marron-1":[591,302],"lr-20-noir-1":[525,264],"lr-28-noir-1":[541,255],"lr-29-noir-1":[517,272],"lr-30-noir-beige-1":[489,248],"lr-30-camel-beige-1":[485,247],"lr-30-vert-beige-1":[485,247],"lr-31-noir-gris-1":[513,269],"lr-31-marine-noir-1":[512,262],"lr-31-camel-noir-1":[516,267]};
+const $=i=>document.getElementById(i),N=c=>+c.slice(3),CV=$('cv'),X=CV.getContext('2d');
+let L=[[],[],[]],I=[0,0,0],Z=['','',''],H=178,W=75,C=0,choisi=[0,0,0];const im={};
+const NOM=['La veste','Le haut','Le bas'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const cur=g=>L[g][I[g]];
+const img=f=>im[f]||(im[f]=new Promise((ok,ko)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=ko;i.src='tenue/'+f+'.webp'}));
+// taille conseillée : estimation d'après le poids, la taille et la carrure
+const conseil=()=>{const p=W+(H-175)*.15+C*3;return p<54?'XS':p<64?'S':p<76?'M':p<88?'L':p<101?'XL':'XXL'};
+// vêtements : hauteur réelle approximative (cm) et haut de l'image au-dessus de la base du cou
+const cote=d=>{const n=N(d.c);return n<=2?[101,0]:n>=16&&n<=20?[79,10]:n===28?[77,9]:n===29?[78,9]:n===30?[75,5]:n===31?[72,5]:n===3?[68,1]:n>=9&&n<=15?[73,1]:[72,1]};
+const S=6,BW=100,BH=190,CX=50,cou=30; // px par cm, planche de référence pour 1,78 m
+const cou0=BH-150;
+function corps(c,bras){c.save();c.scale(S,S);const gr=c.createLinearGradient(20,0,80,0);gr.addColorStop(0,'#b9ab97');gr.addColorStop(.38,'#efe6d8');gr.addColorStop(.62,'#e9dfcf');gr.addColorStop(1,'#ab9c87');c.fillStyle=gr;
+ const p=s=>c.fill(new Path2D(s));
+ p('M50 13.5 C57 13.5 59.6 18.5 59.2 25 C58.8 31 55.5 37 50 37 C44.5 37 41.2 31 40.8 25 C40.4 18.5 43 13.5 50 13.5Z');
+ p('M45 31 L55 31 C55 38 56 40.5 63 43 C69 45 71 48 71 54 L67 88 L68 104 L32 104 L33 88 L29 54 C29 48 31 45 37 43 C44 40.5 45 38 45 31Z');
+ if(bras){for(const m of[0,1]){c.save();if(m){c.translate(100,0);c.scale(-1,1)}p('M29.5 49 C25 54 23.5 62 22 72 C20.8 80 19.6 88 18.6 97 C18 101 16.8 105 17.6 109 C18.2 112.5 20 113.5 21.5 111.5 C23.5 108.5 23.8 103 24.4 98 C26 88 28.6 80 30 72 C31.5 64 34 56 34 50Z');c.restore()}}
+ c.fillStyle='#f4f1ec';for(const m of[0,1]){c.save();if(m){c.translate(100,0);c.scale(-1,1)}p('M38.5 180 L47 180 L47.4 186 C47.4 188.6 46 189.6 42 189.6 C36.5 189.6 34 188.8 34.2 186.6 C34.5 184.4 37.6 183.4 38.5 180Z');c.fillStyle='#8f877b';c.fillRect(34.3,188.3,13,1.3);c.fillStyle='#f4f1ec';c.restore()}
+ c.restore()}
+const lisse=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function larg(y){ // y en cm depuis le haut de la planche ; élargit chaque zone selon la morphologie
+ const f=Math.sqrt((W/H)/(73/178)),ep=1+(f-1)*.7+C*.055,ve=1+(f-1)*(f>1?1.35:.9)+C*.015,ha=1+(f-1)*1.05,ja=1+(f-1)*.8,te=1+(f-1)*.2;
+ const P=[[0,te],[33,te],[47,ep],[62,ep],[86,ve],[102,ha],[125,ja],[190,ja*.6+.4]];
+ for(let i=1;i<P.length;i++)if(y<=P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*lisse((y-a[0])/(b[0]-a[0]))}return P[P.length-1][1]}
+let tour=0;
+async function dessine(){const me=++tour,ve=cur(0),ha=cur(1),ba=cur(2);if(!ba||!ha)return;const h=ve||ha;
+ let A,B;try{[A,B]=await Promise.all([img(ba.f),img(h.f)])}catch(e){return}if(me!==tour)return;
+ const o=document.createElement('canvas');o.width=BW*S;o.height=BH*S;const c=o.getContext('2d');c.imageSmoothingQuality='high';
+ const n=N(h.c);corps(c,n<=8||n===30);
+ const pose=(i,d,y0)=>{const[hc,hautc]=cote(d),k=hc*S/620,g=GEO[d.f];c.drawImage(i,CX*S-g[1]*k,(y0-hautc)*S,g[0]*k,hc*S)};
+ pose(A,ba,84);c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=9;c.shadowOffsetY=5;pose(B,h,cou0);c.restore();
+ const dp=Math.min(devicePixelRatio||1,2),w=CV.clientWidth,hh=CV.clientHeight;if(!w)return;CV.width=w*dp;CV.height=hh*dp;X.scale(dp,dp);X.imageSmoothingQuality='high';
+ const sol=hh*.93,cm=(hh*.93-14)/(BH*205/178*.945),v=H/178,top=sol-(BH*v)*cm,mx=w/2;
+ // repère de taille
+ X.font='13px -apple-system,Segoe UI,Roboto,Arial,sans-serif';X.fillStyle='#6b6152';X.strokeStyle='rgba(90,78,60,.28)';for(const q of[160,170,180,190,200]){const y=Math.round(sol-(q*1.0)*cm)+.5;X.beginPath();X.moveTo(w*.2,y);X.lineTo(w*.8,y);X.stroke()}
+ X.fillText((H/100).toFixed(2).replace('.',' m '),14,24);
+ const g=X.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(40,24,10,.45)');g.addColorStop(1,'rgba(40,24,10,0)');X.save();X.translate(mx,sol-2);X.scale(34*cm*larg(150),4.5*cm);X.fillStyle=g;X.beginPath();X.arc(0,0,1,0,7);X.fill();X.restore();
+ const pas=4,z=cm*v;for(let y=0;y<o.height;y+=pas){const s=larg(y/S),lw=BW*cm*s*(.5+v/2);X.drawImage(o,0,y,o.width,pas,mx-lw/2,top+y/S*z,lw,pas/S*z+.6)}
+ // précharge les voisins
+ for(const q of[1,2])for(const s of[-1,1]){const d=L[q][(I[q]+s+L[q].length)%L[q].length];d&&img(d.f).catch(()=>{})}}
+function auto(g){const d=cur(g);if(!d)return;const c=conseil();if(!choisi[g]||!d.t.some((t,i)=>t===Z[g]&&d.q[i]>0)){choisi[g]=0;const i=d.t.indexOf(c);Z[g]=i>=0&&d.q[i]>0?c:''}}
+function fiches(){const c=conseil();$('co').textContent='Taille conseillée : '+c+', à confirmer à l’essayage.';
+ $('its').innerHTML=[1,0,2].map(g=>{const d=cur(g);if(!d)return`<section class="it" data-g="${g}"><div><h2>Sans veste</h2></div><div class="nv"><button data-s="1">Ajouter une veste</button></div></section>`;
+ const i=d.t.indexOf(c),dispo=i>=0&&d.q[i]>0;return`<section class="it" data-g="${g}"><div><h2>${esc(d.n)}</h2><span class="px">${d.p} €</span></div><p>${esc(d.c)}, ${esc(d.k.toLowerCase())}${dispo?'':'. '+c+' pas disponible'}</p><div class="ch" role="group" aria-label="Taille, ${esc(d.n)}">${d.t.map((t,j)=>`<button data-t="${esc(t)}" aria-pressed="${t===Z[g]}" ${d.q[j]>0?'':'disabled'}>${esc(t)}</button>`).join('')}</div><div class="nv"><button data-s="-1">← Précédent</button><button data-s="1">Suivant →</button>${g?'':'<button data-s="0">Enlever</button>'}</div></section>`}).join('');
+ const s=[1,0,2].filter(cur),tot=s.reduce((a,g)=>a+cur(g).p,0),m=s.filter(g=>!Z[g]);$('t').textContent=tot+' €';$('e').textContent=m.length?'Choisis la taille : '+m.map(g=>NOM[g].toLowerCase()).join(', '):s.length+' pièces, sous réserve de disponibilité';
+ const a=$('go');a.setAttribute('aria-disabled',!!m.length);if(m.length)a.removeAttribute('href');else a.href='https://wa.me/33746723280?text='+encodeURIComponent('Bonjour MAISON LR, je voudrais essayer cette tenue :\n'+s.map(g=>{const d=cur(g);return`- ${d.c} ${d.n}, ${d.k}, taille ${Z[g]} : ${d.p} €`}).join('\n')+`\nTotal : ${tot} €`);
+ $('tao').textContent=(H/100).toFixed(2).replace('.',' m ');$('poo').textContent=W+' kg';for(const b of $('ca').children)b.setAttribute('aria-pressed',+b.dataset.v===C)}
+function maj(){[0,1,2].forEach(auto);fiches();dessine()}
+function va(g,s){if(s===0)I[g]=0;else I[g]=(I[g]+s+L[g].length)%L[g].length;choisi[g]=0;if(g===1&&cur(0))I[0]=0;maj()}
+document.querySelectorAll('.ar').forEach(b=>b.onclick=()=>va(+b.dataset.g,+b.dataset.s));
+$('its').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.closest('.it').dataset.g;if(b.dataset.t){Z[g]=b.dataset.t;choisi[g]=1;fiches()}else va(g,+b.dataset.s)};
+const garde=()=>{try{localStorage.setItem('mlr-forme',JSON.stringify([H,W,C]))}catch(e){}};
+$('ta').oninput=e=>{H=+e.target.value;maj();garde()};$('po').oninput=e=>{W=+e.target.value;maj();garde()};$('ca').onclick=e=>{const b=e.target.closest('button');if(b){C=+b.dataset.v;maj();garde()}};
+const PR=[['Tout noir','lr-28-noir-1','lr-18-noir-1','lr-02-noir-1'],['Noir et beige','lr-31-camel-noir-1','lr-05-noir-1','lr-01-beige-1'],['Clair','lr-30-camel-beige-1','lr-16-ecru-1','lr-02-blanc-1'],['Bordeaux','','lr-15-bordeaux-1','lr-01-noir-1']];
+const met=p=>{[0,1,2].forEach(g=>{I[g]=Math.max(0,L[g].findIndex(d=>(d?d.f:'')===p[g+1]));choisi[g]=0});maj()};
+$('pr').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='x'){I=[Math.random()*L[0].length|0,Math.random()*L[1].length|0,Math.random()*L[2].length|0];choisi=[0,0,0];maj()}else met(PR[b.dataset.i])};
+new ResizeObserver(()=>dessine()).observe(CV);
+// articles, prix et stock : lus dans la page d'accueil, pour rester toujours à jour
+fetch('index.html',{cache:'no-cache'}).then(r=>r.text()).then(async s=>{const P=JSON.parse(s.match(/^const P=(\[.*\]);?\s*$/m)[1]);
+ const E=(s.match(/const ENVOI='([^']+)'/)||[])[1];
+ if(E)try{const stop=new AbortController,m=setTimeout(()=>stop.abort(),5000),S=await(await fetch(E+'?stock=mlr',{signal:stop.signal})).json();clearTimeout(m);for(const p of P)for(const k of p.k)k[2]=k[2].map((q,i)=>{const n=S[p.c]&&S[p.c][k[0]+' '+p.t[i]];return Number.isInteger(n)&&n>=0?n:q})}catch(e){}
+ L=[[null],[],[]];for(const a of P)for(const k of a.k){const f=k[3][0];if(!GEO[f])continue;if(!k[2].some(q=>q>0))continue;const n=N(a.c);L[n<=2?2:n<=20?1:0].push({c:a.c,n:a.n,p:a.p,k:k[0],f,t:a.t,q:k[2]})}
+ try{const m=JSON.parse(localStorage.getItem('mlr-forme'));if(m&&m.every(Number.isFinite)){[H,W,C]=m;$('ta').value=H;$('po').value=W}}catch(e){}
+ const ok=PR.map((p,i)=>[p,i]).filter(([p])=>p.slice(1).every((f,g)=>!f||L[g].some(d=>d&&d.f===f)));$('pr').innerHTML=ok.map(([p,i])=>`<button data-i="${i}">${p[0]}</button>`).join('')+'<button data-i="x">Surprends-moi</button>';
+ met(ok.length?(ok.find(o=>o[1]===1)||ok[0])[0]:['','','',''])}).catch(()=>{$('co').textContent='Les articles ne se chargent pas. Recharge la page.'});
+}</script></body></html>
