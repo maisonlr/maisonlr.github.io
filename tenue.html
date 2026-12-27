@@ -43,8 +43,8 @@ details{border-top:1px solid #d5cfc3;padding-top:8px}summary{min-height:44px;dis
 // photos non affichées sur cette page
 const RATE=new Set([]);
 // un article = un seul mannequin : coloris sans photo sur cette page
-const AUTRE=new Set(['LR-08 Gris foncé','LR-11 Écru','LR-19 Rose','LR-19 Marron','LR-27 Beige']);
-const VUE={'lr-07-blanc-casse-2':'Trois-quarts','lr-07-noir-2':'Trois-quarts','lr-14-ecru-2':'Face','lr-27-vert-2':'Trois-quarts','lr-27-gris-fonce-2':'Profil'};
+const AUTRE=new Set([]);
+const VUE={'lr-07-blanc-casse-2':'Trois-quarts','lr-07-noir-2':'Trois-quarts','lr-14-ecru-2':'Face','lr-27-vert-2':'Trois-quarts','lr-27-beige-2':'Trois-quarts','lr-27-gris-fonce-2':'Profil'};
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const CAT=[['Ensembles',n=>n>=21&&n<=27],['Vestes',n=>n>=28],['Hoodies',n=>n>=16&&n<=20],['Sweats',n=>n>=9&&n<=15],['T-shirts',n=>n>=3&&n<=8],['Pantalons',n=>n<=2]];
 let P=[],A,K,V=0,T='',H=178,W=75,vues=[],liste=[],cat=0,choix=false;
