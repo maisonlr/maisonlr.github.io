@@ -1,6 +1,6 @@
 /* MAISON LR : service worker. VERSION change à chaque mise en ligne (posée automatiquement). */
 importScripts('/config.js');
-const VERSION = '2026-12-31-091046';
+const VERSION = '2026-12-31-142529';
 const COQUILLE = 'mlr-coquille-' + VERSION;
 const PHOTOS = 'mlr-photos-' + VERSION;
 const FICHIERS = ['/', '/index.html', '/tenue.html', '/v.html', '/manifest.webmanifest', '/pwa.css', '/pwa.js', '/config.js', '/pwa-notif.js', '/icones/badge.png',
