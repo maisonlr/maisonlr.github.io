@@ -1,6 +1,6 @@
-/* MAISON LR : service worker. Changer VERSION à chaque mise en ligne qui modifie la coquille. */
+/* MAISON LR : service worker. VERSION change à chaque mise en ligne (posée automatiquement). */
 importScripts('/config.js');
-const VERSION = 'v2';
+const VERSION = '2026-12-31-091046';
 const COQUILLE = 'mlr-coquille-' + VERSION;
 const PHOTOS = 'mlr-photos-' + VERSION;
 const FICHIERS = ['/', '/index.html', '/tenue.html', '/v.html', '/manifest.webmanifest', '/pwa.css', '/pwa.js', '/config.js', '/pwa-notif.js', '/icones/badge.png',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
   const page = req.mode === 'navigate';
   const cle = page ? url.origin + url.pathname : req;
 
-  const ancien = caches.open(nom).then(c => c.match(cle));
+  const ancien = () => caches.open(nom).then(c => c.match(cle));
   const reseau = fetch(req, { cache: 'no-cache' }).then(async rep => {
     if (rep.status === 200) {
       const copie = rep.clone();
@@ -39,17 +39,13 @@ self.addEventListener('fetch', e => {
   });
   e.waitUntil(reseau.catch(() => {}));
 
-  if (page) {
-    // Pages : le réseau d'abord (les prix y sont écrits) ; la dernière copie si le réseau manque ou tarde.
-    e.respondWith(new Promise((ok, non) => {
-      const tard = setTimeout(() => ancien.then(r => r && ok(r)), 3500);
-      reseau.then(r => { clearTimeout(tard); if (r.status >= 500) ancien.then(a => ok(a || r)); else ok(r); },
-        err => { clearTimeout(tard); ancien.then(a => a || caches.match('/index.html')).then(a => a ? ok(a) : non(err)); });
-    }));
-  } else {
-    // Fichiers et photos : la copie tout de suite, mise à jour en arrière-plan.
-    e.respondWith(ancien.then(a => a || reseau));
-  }
+  // Tout (pages, données, fichiers, photos) : le réseau d'abord, pour suivre le site à jour.
+  // La copie gardée ne sert qu'en secours : hors ligne, erreur du serveur, ou réseau qui tarde.
+  e.respondWith(new Promise((ok, non) => {
+    const tard = setTimeout(() => ancien().then(r => r && ok(r)), page ? 3500 : 5000);
+    reseau.then(r => { clearTimeout(tard); if (r.status >= 500) ancien().then(a => ok(a || r)); else ok(r); },
+      err => { clearTimeout(tard); ancien().then(a => a || (page ? caches.match('/index.html') : undefined)).then(a => a ? ok(a) : non(err)); });
+  }));
 });
 
 /* ---------- Notifications : push sans contenu, le texte est lu auprès du service ---------- */
