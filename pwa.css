@@ -1,0 +1,92 @@
+/* Installation de l'application MAISON LR */
+.pwa,.pwa *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.pwa[hidden]{display:none!important}
+.pwa,.pwa *{-webkit-tap-highlight-color:transparent}
+
+/* Bouton fixe en bas : sous la fiche produit (z 50) et les fenêtres de commande */
+#pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;max-width:560px;margin:0 auto;background:#141311;color:#f1ece2;border:1px solid #f1ece2;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+#pwa-bar button{border:0;background:none;color:inherit;cursor:pointer;min-height:56px}
+#pwa-bar .pwa-go{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;font-size:17px;font-weight:700;letter-spacing:.2px;padding-left:12px}
+#pwa-bar .pwa-go svg{flex:none}
+#pwa-bar.sortie{background:#8a6a45;color:#fff}
+#pwa-bar .pwa-non{width:52px;flex:none;font-size:24px;color:#cfc7ba;border-left:1px solid #46423c}
+body.pwa-place footer{padding-bottom:104px}
+body.pwa-place.hascart #pwa-bar{bottom:calc(76px + env(safe-area-inset-bottom))}
+body.pwa-place.hascart footer{padding-bottom:172px}
+
+/* Page « Essaie ta tenue » : petit bouton dans l'en-tête, le bas de l'écran reste aux commandes */
+#pwa-mini{margin-left:auto;min-height:40px;border:0;cursor:pointer;background:#8a6a45;color:#fff;font-size:14px;font-weight:700;padding:0 12px;white-space:nowrap}
+#pwa-mini+#rev+#go{margin-left:0}
+@media(max-width:480px){
+  header.pwa-entete{gap:8px}
+  header.pwa-entete svg{width:100px}
+  header.pwa-entete #go{font-size:14px;padding:0 10px;white-space:nowrap}
+  #pwa-mini{flex:none;padding:0 10px;font-size:13px}
+  #pwa-mini span{display:none}
+}
+@media(max-width:340px){header.pwa-entete svg{width:76px}header.pwa-entete #go{font-size:13px;padding:0 8px}}
+/* « Ouvrir Chrome » est plus large que « Installer » : le bouton voisin se resserre */
+@media(max-width:480px){header.pwa-entete.pwa-sortie #go{flex:none;font-size:13px;padding:0 8px}header.pwa-entete.pwa-sortie #pwa-mini{font-size:12px;padding:0 8px}}
+@media(max-width:340px){
+  header.pwa-entete.pwa-sortie{gap:6px}
+  header.pwa-entete.pwa-sortie>a{flex:none}
+  header.pwa-entete.pwa-sortie svg{width:52px}
+  header.pwa-entete.pwa-sortie #go{font-size:12px;padding:0 6px}
+  header.pwa-entete.pwa-sortie #pwa-mini{font-size:11.5px;padding:0 6px}
+}
+body.pwa-aide #pwa-bar{visibility:hidden}
+
+/* Ordinateur : discret */
+@media(min-width:901px) and (pointer:fine){
+  #pwa-bar{left:auto;right:16px;bottom:16px;margin:0;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+  #pwa-bar button{min-height:42px}
+  #pwa-bar .pwa-go{font-size:14px;gap:8px;padding:0 14px}
+  #pwa-bar .pwa-non{width:40px}
+  body.pwa-place footer{padding-bottom:26px}
+}
+
+/* Fiche d'aide */
+#pwa-fiche{position:fixed;inset:0;z-index:90;background:rgba(20,19,17,.78);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:12px 12px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+#pwa-fiche.haut{justify-content:flex-start;padding-top:calc(6px + env(safe-area-inset-top))}
+#pwa-fiche .pwa-carte{position:relative;width:100%;max-width:420px;background:#f1ece2;color:#141311;padding:20px 18px 18px;margin:auto 0 0}
+#pwa-fiche.haut .pwa-carte{margin:0 0 auto}
+#pwa-fiche h2{font-size:20px;line-height:1.25;padding-right:44px;text-transform:none;letter-spacing:0}
+#pwa-fiche .pwa-x{position:absolute;right:6px;top:8px;width:44px;height:44px;border:0;background:none;color:#141311;font-size:28px;cursor:pointer}
+#pwa-fiche ol{list-style:none;display:grid;gap:10px;margin-top:16px}
+#pwa-fiche li{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #d9d2c6;padding:12px}
+#pwa-fiche li .pwa-ico{flex:none;width:52px;height:52px;display:grid;place-items:center;background:#e9e3d8}
+#pwa-fiche li b{display:block;font-size:16px;line-height:1.3}
+#pwa-fiche li small{display:block;font-size:13px;line-height:1.35;color:#59534a;margin-top:3px}
+#pwa-fiche .pwa-txt{font-size:15px;line-height:1.5;margin-top:12px}
+#pwa-fiche .pwa-copie{width:100%;min-height:50px;margin-top:14px;border:0;background:#141311;color:#f1ece2;font-size:16px;font-weight:700;cursor:pointer}
+#pwa-fiche .pwa-fleche{flex:none;margin:8px 0 0;animation:pwa-bas 1.1s ease-in-out infinite}
+#pwa-fiche .pwa-fleche.droite{align-self:flex-end;margin-right:6px}
+#pwa-fiche.haut .pwa-fleche{order:-1;align-self:flex-end;margin:0 6px 8px 0;transform:rotate(180deg);animation-name:pwa-haut}
+@keyframes pwa-bas{50%{transform:translateY(9px)}}
+@keyframes pwa-haut{0%,100%{transform:rotate(180deg)}50%{transform:translateY(-9px) rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){#pwa-fiche .pwa-fleche{animation:none!important}}
+
+/* Déjà installée : rien à proposer */
+@media(display-mode:standalone){#pwa-bar,#pwa-mini,#pwa-fiche{display:none!important}}
+
+/* Notifications : écran plein, couleurs de la marque */
+#pwa-notif{position:fixed;inset:0;z-index:95;background:#141311;color:#f1ece2;display:flex;flex-direction:column;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));text-align:center}
+#pwa-notif .pwa-n-c{margin:auto;width:100%;max-width:380px}
+#pwa-notif img{display:block;width:230px;max-width:70%;height:auto;margin:0 auto 22px}
+#pwa-notif img+*{border-top:2px solid #8a6a45;padding-top:26px}
+#pwa-notif h2{font-size:23px;line-height:1.35;font-weight:600;text-transform:none;letter-spacing:0}
+#pwa-notif p{font-size:15px;line-height:1.5;margin-top:14px}
+#pwa-notif button{display:block;width:100%;border:0;cursor:pointer;background:none;color:inherit}
+#pwa-notif .pwa-n-go{min-height:58px;margin-top:30px;background:#f1ece2;color:#141311;font-size:17px;font-weight:700}
+#pwa-notif .pwa-n-plus{min-height:44px;margin-top:10px;font-size:15px;color:#a2957f;text-decoration:underline}
+#pwa-notif form{text-align:left;margin-top:0}
+#pwa-notif img+h2+form{margin-top:22px}
+#pwa-notif .pwa-n-case{display:flex;gap:12px;align-items:center;font-size:16px;line-height:1.4;min-height:44px}
+#pwa-notif .pwa-n-case input{flex:none;width:24px;height:24px;accent-color:#8a6a45}
+#pwa-notif input[type=email]{width:100%;min-height:52px;margin-top:12px;border:2px solid #a2957f;background:#f1ece2;color:#141311;font-size:16px;padding:0 12px;border-radius:0}
+#pwa-notif .pwa-n-petit{font-size:13px;color:#a2957f}
+#pwa-notif .pwa-n-err{min-height:20px;margin-top:8px;font-weight:700;color:#f1ece2}
+#pwa-notif form .pwa-n-go{margin-top:6px}
+#pwa-notif .pwa-demo{margin:16px auto 0;border:1px dashed #a2957f;padding:6px 12px;font-size:12px;color:#a2957f}
+body.pwa-notif-ouvert{overflow:hidden}
+#pwa-reglages{display:block;margin:18px auto 0;min-height:44px;padding:0 16px;border:1px solid currentColor;background:none;color:inherit;font:inherit;cursor:pointer}
